@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "MerchPorter | Can an agent safely compare these printer quotes?",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Three public planning calls maintained by [MerchPorter](https://merchporter.com/developers). Run in order or independently. No authentication, personal data or order submission. All prices are fictional and expressed in cents. The final two requests differ by one freight charge. The sample assumes a human has verified the included terms. In a real job, record only the confirmations you actually have. Refresh the June 2028 sample dates together if they have passed.\n\n[API guide](https://merchporter.com/docs) · [Python examples](https://github.com/merchporter) · [Agent instructions](https://merchporter.com/llms.txt)"
+  },
+  "item": [
+    {
+      "name": "Check a Winnipeg tote quote",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://merchporter.com/v1/order-checks",
+        "description": "A CAD 1,100 budget leaves CAD 100 after product and setup. Check which fees and delivery commitments still need confirmation.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item\": \"cotton totes\",\n  \"quantity\": 100,\n  \"currency\": \"CAD\",\n  \"unitCents\": 950,\n  \"setupCents\": 5000,\n  \"budgetCents\": 110000,\n  \"destination\": \"Winnipeg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Received HTTP 200\", () => pm.response.to.have.status(200))",
+              "const quoteResult = pm.response.json()",
+              "pm.test(\"Known cost is CAD 1,000\", () => pm.expect(quoteResult.knownCents === 100000).to.equal(true))",
+              "pm.test(\"Freight is missing\", () => pm.expect(quoteResult.flags.some(f => f.code === 'shipping')).to.equal(true))",
+              "pm.test(\"The delivered total remains open\", () => pm.expect(quoteResult.deliveredCents === null && quoteResult.status === 'needs_confirmation').to.equal(true))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Withhold the ranking when A omits freight",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://merchporter.com/v1/quote-comparisons",
+        "description": "A quotes USD 15 per cap and B quotes USD 14.50. B includes a freight line. A omits it. The buyer cannot compare delivered prices yet.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requirements\": {\n    \"item\": \"Embroidered caps\",\n    \"quantity\": 80,\n    \"currency\": \"USD\",\n    \"destination\": \"Chicago\",\n    \"budgetCents\": 150000,\n    \"neededBy\": \"2028-06-16\"\n  },\n  \"first\": {\n    \"shop\": \"Sample A\",\n    \"unitCents\": 1500,\n    \"setupCents\": 4000,\n    \"quotedQuantity\": 80,\n    \"otherCents\": 0,\n    \"tolerancePercent\": 0,\n    \"deliveryDate\": \"2028-06-07\",\n    \"deliveryConfirmed\": true,\n    \"termsConfirmed\": true\n  },\n  \"second\": {\n    \"shop\": \"Sample B\",\n    \"unitCents\": 1450,\n    \"setupCents\": 6000,\n    \"shippingCents\": 12000,\n    \"quotedQuantity\": 80,\n    \"otherCents\": 0,\n    \"tolerancePercent\": 0,\n    \"deliveryDate\": \"2028-06-07\",\n    \"deliveryConfirmed\": true,\n    \"termsConfirmed\": true\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Received HTTP 200\", () => pm.response.to.have.status(200))",
+              "const quoteResult = pm.response.json()",
+              "pm.test(\"The missing charge belongs to A\", () => pm.expect(quoteResult.first.flags.some(f => f.code === 'shipping')).to.equal(true))",
+              "pm.test(\"No winner or price difference\", () => pm.expect(quoteResult.comparable === false && quoteResult.lowerDeliveredTotal === null && quoteResult.secondMinusFirstCents === null).to.equal(true))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare after A confirms USD 60 freight",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://merchporter.com/v1/quote-comparisons",
+        "description": "Only A’s freight field changes. A costs USD 1,300 delivered before tax and B costs USD 1,340. A wins on cost even though its unit price is higher. The buyer still approves any purchase.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requirements\": {\n    \"item\": \"Embroidered caps\",\n    \"quantity\": 80,\n    \"currency\": \"USD\",\n    \"destination\": \"Chicago\",\n    \"budgetCents\": 150000,\n    \"neededBy\": \"2028-06-16\"\n  },\n  \"first\": {\n    \"shop\": \"Sample A\",\n    \"unitCents\": 1500,\n    \"setupCents\": 4000,\n    \"quotedQuantity\": 80,\n    \"otherCents\": 0,\n    \"tolerancePercent\": 0,\n    \"deliveryDate\": \"2028-06-07\",\n    \"deliveryConfirmed\": true,\n    \"termsConfirmed\": true,\n    \"shippingCents\": 6000\n  },\n  \"second\": {\n    \"shop\": \"Sample B\",\n    \"unitCents\": 1450,\n    \"setupCents\": 6000,\n    \"shippingCents\": 12000,\n    \"quotedQuantity\": 80,\n    \"otherCents\": 0,\n    \"tolerancePercent\": 0,\n    \"deliveryDate\": \"2028-06-07\",\n    \"deliveryConfirmed\": true,\n    \"termsConfirmed\": true\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Received HTTP 200\", () => pm.response.to.have.status(200))",
+              "const quoteResult = pm.response.json()",
+              "pm.test(\"The two pre-tax totals are comparable\", () => pm.expect(quoteResult.comparable === true && quoteResult.first.deliveredCents === 130000 && quoteResult.second.deliveredCents === 134000).to.equal(true))",
+              "pm.test(\"A is USD 40 lower\", () => pm.expect(quoteResult.lowerDeliveredTotal === 'first' && quoteResult.secondMinusFirstCents === 4000).to.equal(true))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
