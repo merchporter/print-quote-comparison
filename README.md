@@ -1,5 +1,9 @@
 # Compare two print quotes on the same merchandise brief
 
+**[Try the Postman collection](https://raw.githubusercontent.com/merchporter/print-quote-comparison/main/MerchPorter-quote-checks.postman_collection.json)** · [MerchPorter developer hub](https://merchporter.com/developers)
+
+In Postman, select **Import** and paste the collection link. Run all three requests to check a tote quote, compare two bids with missing freight, then see how USD 60 in confirmed freight changes the result. The ten assertions use sample data. No API key or order is required.
+
 A supplier offers embroidered caps at USD 15 each. Another offers USD 14.50. At 80 caps the second offer saves USD 40 on merchandise. It also carries a higher setup fee and a freight charge missing from the first offer.
 
 [MerchPorter](https://merchporter.com/) can compare two quotes or two revisions with a single set of requirements. This example gives an agent a defensible answer when both bids look inexpensive.
