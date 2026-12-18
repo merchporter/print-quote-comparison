@@ -1,0 +1,89 @@
+[
+  {
+    "currency": "USD",
+    "includeTax": false,
+    "first": {
+      "flags": [
+        {
+          "code": "tolerance",
+          "message": "Confirm whether the shop can ship or bill a different quantity."
+        },
+        {
+          "code": "shipping",
+          "message": "Freight is still open. Ask for a firm delivery charge."
+        },
+        {
+          "code": "destination",
+          "message": "Enter a destination so the shop can confirm delivery."
+        },
+        {
+          "code": "deadline",
+          "message": "Set the date the pieces need to be in hand."
+        },
+        {
+          "code": "arrival",
+          "message": "Ask for a confirmed arrival date at the destination."
+        },
+        {
+          "code": "review",
+          "message": "Check the product, amounts and dates against the latest written quote."
+        }
+      ],
+      "deliveredCents": null
+    },
+    "second": {
+      "flags": [
+        {
+          "code": "tolerance",
+          "message": "Confirm whether the shop can ship or bill a different quantity."
+        },
+        {
+          "code": "destination",
+          "message": "Enter a destination so the shop can confirm delivery."
+        },
+        {
+          "code": "deadline",
+          "message": "Set the date the pieces need to be in hand."
+        },
+        {
+          "code": "arrival",
+          "message": "Ask for a confirmed arrival date at the destination."
+        },
+        {
+          "code": "review",
+          "message": "Check the product, amounts and dates against the latest written quote."
+        }
+      ],
+      "deliveredCents": null
+    },
+    "changes": [
+      {
+        "field": "shop",
+        "first": "Option A",
+        "second": "Option B"
+      },
+      {
+        "field": "unitCents",
+        "first": 1500,
+        "second": 1450
+      },
+      {
+        "field": "setupCents",
+        "first": 4000,
+        "second": 6000
+      },
+      {
+        "field": "shippingCents",
+        "first": null,
+        "second": 12000
+      }
+    ],
+    "comparable": false,
+    "secondMinusFirstCents": null,
+    "lowerDeliveredTotal": null,
+    "nextStep": "Compare changed fields and resolve missing terms or conflicts. A partial price does not establish the cheaper option.",
+    "requiresHumanApproval": true,
+    "orderPlaced": false,
+    "charged": false
+  }
+]
